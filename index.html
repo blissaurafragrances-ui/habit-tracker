@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily habit tracker</title>
+<meta name="claude:search" content="A personal daily habit tracker for health, fat loss, core strength, posture, hair care, skin care and a planned work day. Tick off habits grouped by goal, set three business priorities, follow a time-blocked daily schedule, log weight, waist and hair-fall counts, and see streaks, a 5-week heatmap and trend charts. Like a habit app or life planner on a bold blue and coral page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f9;--card:#fff;--ink:#111418;--mute:#5b6472;--line:#e2e6ec;--acc2:#ffe6df;--band:#173a63;--acc:#ff5a36;--ok:#2b7de9}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1016;--card:#151b24;--ink:#eef1f5;--mute:#98a3b3;--line:#263040;--acc2:#3a1c15}}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f6f9;--card:#fff;--ink:#111418;--mute:#5b6472;--line:#e2e6ec;--acc2:#ffe6df}:root[data-theme=dark]{color-scheme:dark;--bg:#0c1016;--card:#151b24;--ink:#eef1f5;--mute:#98a3b3;--line:#263040;--acc2:#3a1c15}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:22px;margin-bottom:4px}
+h3{font-size:16px;font-weight:600}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 14px;background:var(--line)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text],input[type=number],textarea{font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:#fff;padding:28px 0 32px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+header h1{font-size:clamp(32px,6vw,52px)}
+header p{margin:6px 0 0;color:#c9d7ea}
+.nav{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.nav button{background:#ffffff1f;color:#fff}
+.nav button:hover{background:#ffffff33}
+#dlabel{font-weight:600;font-size:18px;margin-right:6px}
+.ring{width:132px;height:132px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;top:0;left:0;right:0;bottom:0;display:grid;place-items:center;font:800 34px Archivo,sans-serif}
+.ring small{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:12px;color:#c9d7ea}
+main{padding:24px 0 48px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}header .wrap{grid-template-columns:minmax(0,1fr) auto}.ring{width:104px;height:104px}.ring b{font-size:26px}.ring small{bottom:18px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.col{display:grid;gap:20px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+.grp{margin-top:18px}
+.grp:first-of-type{margin-top:8px}
+.gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:4px}
+.gh span{font-size:13px;color:var(--mute)}
+.h{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.h:hover{background:var(--bg)}
+.h input{width:24px;height:24px;accent-color:var(--acc);margin:0;cursor:pointer}
+.h .t{font-weight:500}
+.h .tip{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.h.on .t{text-decoration:line-through;text-decoration-color:var(--acc);text-decoration-thickness:2px}
+.tag{font-size:12px;color:var(--mute);white-space:nowrap;text-align:end}
+.tag.hot{color:var(--acc);font-weight:600}
+.pri{display:grid;gap:8px}
+.pri label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;border-radius:10px}
+.pri label i{font:800 18px Archivo,sans-serif;font-style:normal;color:var(--acc);text-align:center}
+.sched{display:grid;gap:2px}
+.blk{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:8px 10px;border-radius:10px}
+.blk time{font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute)}
+.blk.now{background:var(--acc2)}
+.blk.now time{color:var(--acc)}
+.blk input{padding:6px 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.metrics label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.heat button{min-height:40px;padding:0;border-radius:8px;font-size:12px;color:var(--ink);border:2px solid transparent}
+.heat button.sel{border-color:var(--ink)}
+.heat .dn{font-size:12px;color:var(--mute);text-align:center}
+.streaks{display:grid;gap:6px;margin-top:4px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 120px 36px;gap:10px;align-items:center;font-size:14px}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.st b{text-align:end;font-variant-numeric:tabular-nums}
+svg.ch{width:100%;height:180px;display:block}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:6px}
+.core{display:grid;gap:0;margin:8px 0 0;padding:0;list-style:none}
+.core li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.core li span{color:var(--mute);font-size:14px;white-space:nowrap}
+.notes{columns:2 300px;column-gap:28px}
+.notes div{break-inside:avoid;margin-bottom:16px}
+.notes p{margin:4px 0 0;color:var(--mute);font-size:15px}
+#status{font-size:13px;color:#c9d7ea;margin-top:10px}
+.fine{font-size:13px;color:var(--mute);margin-top:12px}
+@media(max-width:600px){.metrics{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.st{grid-template-columns:minmax(0,1fr) 70px 30px}}
+@media(prefers-reduced-motion:no-preference){.ring circle{transition:stroke-dashoffset .4s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div>
+  <h1>Today's habits</h1>
+  <p>Health, fat loss, core strength, posture, hair, skin and a well-planned day, all on one page.</p>
+  <div class="nav">
+   <span id="dlabel">Today</span>
+   <button id="prev" aria-label="Previous day">‹ Prev</button>
+   <button id="today">Today</button>
+   <button id="next" aria-label="Next day">Next ›</button>
+  </div>
+  <div id="status">Loading your data…</div>
+ </div>
+ <div class="ring" aria-live="polite"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff26" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#ff5a36" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b id="pct">0%</b><small>daily habits</small></div>
+</div></header>
+
+<main><div class="wrap grid">
+ <div class="col">
+  <section class="card">
+   <h2>Checklist</h2>
+   <p class="sub">Tap a habit to tick it. Habits marked "×/week" don't count against your daily score: aim for the weekly target.</p>
+   <div id="list"></div>
+  </section>
+  <section class="card">
+   <h2>Last 5 weeks</h2>
+   <p class="sub">Darker means more of your daily habits done. Tap a day to open it.</p>
+   <div class="heat" id="heat"></div>
+   <h3 style="margin-top:22px">Consistency, last 14 days</h3>
+   <div class="streaks" id="streaks"></div>
+  </section>
+ </div>
+ <div class="col">
+  <section class="card">
+   <h2>Top 3 for the business</h2>
+   <p class="sub">The three things that move the business forward today, most important first. Do #1 in your first deep-work block.</p>
+   <div class="pri" id="pri"></div>
+   <h3 style="margin:18px 0 8px">One thing for my personal life</h3>
+   <input type="text" id="pp" placeholder="e.g. dinner with family, call a friend">
+  </section>
+  <section class="card">
+   <div class="row"><h2>Daily schedule</h2><button id="edit">Edit</button></div>
+   <p class="sub">Your ideal day. The current block is highlighted.</p>
+   <div class="sched" id="sched"></div>
+  </section>
+  <section class="card">
+   <h2>Body check-in</h2>
+   <p class="sub">Weigh in and measure your waist (at the belly button) once a week, same morning, before breakfast. Count hairs lost in the shower to track hair fall.</p>
+   <div class="metrics">
+    <label>Weight (kg)<input type="number" step="0.1" inputmode="decimal" id="weight"></label>
+    <label>Waist (cm)<input type="number" step="0.5" inputmode="decimal" id="waist"></label>
+    <label>Hairs in shower<input type="number" step="1" inputmode="numeric" id="hair"></label>
+   </div>
+   <label style="display:grid;gap:4px;margin-top:12px;font-size:13px;color:var(--mute)">Notes for the day<textarea id="note" rows="2" placeholder="Energy, mood, what got in the way"></textarea></label>
+   <div class="legend" style="margin-top:18px"><span><i style="background:var(--acc)"></i>Waist (cm)</span><span><i style="background:var(--ok)"></i>Weight (kg)</span></div>
+   <svg class="ch" id="chart" role="img" aria-label="Waist and weight over time"></svg>
+  </section>
+  <section class="card">
+   <h2>10-minute core routine</h2>
+   <p class="sub">Do it daily after your workout or in the morning. Each week, add 2 reps or 5 seconds.</p>
+   <ul class="core">
+    <li>Dead bug <span>3 × 10 each side</span></li>
+    <li>Bird dog <span>3 × 8 each side</span></li>
+    <li>Front plank <span>3 × 30–60 s</span></li>
+    <li>Side plank <span>2 × 20–40 s each side</span></li>
+    <li>Reverse crunch <span>3 × 10–15</span></li>
+   </ul>
+  </section>
+  <section class="card">
+   <h2>10-minute posture routine</h2>
+   <p class="sub">For forward head, rounded shoulders and a tight front from sitting. Do it daily, ideally mid-afternoon or after work.</p>
+   <ul class="core">
+    <li>Chin tucks against a wall <span>2 × 10, hold 3 s</span></li>
+    <li>Wall angels <span>2 × 10 slow</span></li>
+    <li>Doorway chest stretch <span>2 × 30 s</span></li>
+    <li>Band pull-aparts or prone Y-raises <span>2 × 15</span></li>
+    <li>Thoracic extension over a chair back <span>1 × 10</span></li>
+    <li>Half-kneeling hip flexor stretch <span>2 × 30 s each side</span></li>
+    <li>Glute bridge <span>2 × 15, squeeze 2 s</span></li>
+   </ul>
+  </section>
+ </div>
+</div>
+
+<div class="wrap" style="margin-top:28px">
+ <section class="card">
+  <h2>What actually moves the needle</h2>
+  <p class="sub">Why each habit is on the list.</p>
+  <div class="notes">
+   <div><h3>Belly fat</h3><p>You can't burn fat from one spot. Belly fat drops with overall fat loss: a modest calorie deficit (about 300–500 kcal a day), protein at every meal, 8,000+ steps, strength training 3×/week, and 7+ hours of sleep. Cut liquid sugar and late-night eating first. Aim to lose 0.5–1% of body weight a week. Your waist measurement is the number that matters most.</p></div>
+   <div><h3>Hair fall</h3><p>See a dermatologist early. Treatments for pattern hair loss (minoxidil, finasteride) work best when started early, and they need a doctor's advice. Ask for blood tests for ferritin, vitamin D, B12 and thyroid. Eat enough protein, sleep well, use a ketoconazole shampoo 2–3 times a week if you have dandruff, and avoid harsh heat and tight styles. Count your hairs on the same day each week, because daily counts go up and down a lot.</p></div>
+   <div><h3>Core strength</h3><p>Anti-movement exercises (planks, dead bugs, bird dogs) build a stable trunk and help your posture, so you stand taller and look slimmer straight away. Core work alone won't show abs; fat loss does that.</p></div>
+   <div><h3>Posture</h3><p>Bad posture is mostly a habit plus an imbalance: tight chest and hip flexors from sitting, weak upper back and glutes. Fix it from both sides. Stretch the tight front, strengthen the back (rows, pull-aparts, Y-raises) and glutes, and change position often, because the best posture is your next one. Set your screen at eye level and stand up every 45 minutes. Good posture makes you look taller, slimmer and more confident straight away. Take a side-view photo each week to see real progress. See a physiotherapist if you have pain, numbness or tingling.</p></div>
+   <div><h3>Longevity</h3><p>The strongest levers are fitness (about 150 minutes of zone 2 cardio a week, where you can still talk), muscle strength, sleep, not smoking, plenty of fibre from plants, and regular check-ups for blood pressure, lipids and blood sugar.</p></div>
+   <div><h3>Looking good</h3><p>Sunscreen every morning is the best anti-ageing habit. Add a simple cleanse-and-moisturise routine, good sleep, water, a lower body-fat level and good posture. These do more than any product.</p></div>
+   <div><h3>Business and personal life</h3><p>Plan tomorrow before you finish work. Protect a 90-minute deep-work block for your #1 priority before you check messages. Put family time on the schedule like a meeting. Every Sunday, look back at this page and choose next week's focus.</p></div>
+  </div>
+  <p class="fine">General guidance, not medical advice. Check with a doctor before starting medication or a big change in diet or exercise.</p>
+ </section>
+</div>
+</main>
+
+<script>
+{
+const G=[
+ {n:'Health & longevity',h:[
+  {id:'sleep',t:'Slept 7–9 hours',tip:'Same bedtime every night'},
+  {id:'water',t:'Drank 2.5–3 L of water'},
+  {id:'steps',t:'8,000+ steps'},
+  {id:'sun',t:'10 min of morning daylight',tip:'Sets your body clock and helps sleep'},
+  {id:'zone2',t:'Zone 2 cardio, 30–45 min',w:4,tip:'Brisk walk, cycling or jogging while you can still talk'}]},
+ {n:'Belly fat',h:[
+  {id:'protein',t:'Protein at every meal',tip:'About 1.6 g per kg of body weight a day'},
+  {id:'nosugar',t:'No sugary drinks or desserts'},
+  {id:'veg',t:'Vegetables at 2+ meals',tip:'Fibre keeps you full'},
+  {id:'kitchen',t:'Kitchen closed 3 h before bed'},
+  {id:'lift',t:'Strength training',w:3,tip:'Full body: squat, push, pull (rows), hinge'}]},
+ {n:'Core & posture',h:[
+  {id:'core',t:'10-minute core routine'},
+  {id:'posture',t:'Posture check 3 times',tip:'Shoulders back, chin tucked, brace your core'},
+  {id:'posturex',t:'10-minute posture routine',tip:'Chin tucks, wall angels, chest stretch, hip flexor stretch'},
+  {id:'breaks',t:'Stood up and moved every 45 min',tip:'Screen at eye level, feet flat, back supported'},
+  {id:'pull',t:'Extra pulling: rows or band pull-aparts',w:3,tip:'2 pulls for every push to bring shoulders back'},
+  {id:'photo',t:'Side-view posture photo',w:1,tip:'Same spot, same time, relaxed stance: compare weekly'}]},
+ {n:'Hair',h:[
+  {id:'hairrx',t:'Hair treatment as prescribed',tip:'Only what your dermatologist prescribed'},
+  {id:'scalp',t:'5-minute scalp massage'},
+  {id:'shampoo',t:'Anti-dandruff shampoo',w:3,tip:'Ketoconazole 1–2%, leave on for 3–5 minutes'}]},
+ {n:'Skin & grooming',h:[
+  {id:'am',t:'Morning: cleanse + SPF 30+'},
+  {id:'pm',t:'Evening: cleanse + moisturise'}]},
+ {n:'Business & life',h:[
+  {id:'nophone',t:'No phone for the first 60 minutes'},
+  {id:'deep',t:'90-minute deep-work block on #1'},
+  {id:'plan',t:'Planned tomorrow before finishing work'},
+  {id:'people',t:'Phone-free time with family or friends'},
+  {id:'review',t:'Weekly review and plan',w:1,tip:'Sunday: check this page, choose next week\'s focus'}]}
+];
+const ALL=G.reduce((a,g)=>a.concat(g.h),[]),DAILY=ALL.filter(h=>!h.w);
+const DEF_S=[['06:00','Wake, water, 10 min of daylight'],['06:30','Workout: strength Mon/Wed/Fri, cardio Tue/Thu/Sat + core'],['07:30','Shower, skincare, high-protein breakfast'],['08:30','Deep work: business priority #1'],['10:30','Meetings, calls, messages'],['13:00','Lunch + 10-minute walk'],['14:00','Deep work: priorities #2 and #3 (stand up every 45 min)'],['16:00','10-minute posture routine'],['17:00','Shutdown: plan tomorrow'],['17:30','Family and personal time, phone away'],['19:30','Last meal, then kitchen closed'],['21:30','Wind down: scalp massage, evening skincare, read'],['22:30','Lights out']];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
+
+let days={},settings={sched:DEF_S},cur=key(new Date()),mode='loading',db=null,col='',editing=false;
+const timers={},chains={},dirty=new Set();
+const blank=()=>({c:{},p:['','',''],pp:'',weight:'',waist:'',hair:'',note:''});
+const day=k=>days[k]||(days[k]=blank());
+const LS='habit-tracker-v1';
+
+function status(t){$('status').textContent=t}
+function score(k){const d=days[k];if(!d)return 0;return DAILY.filter(h=>(d.c||{})[h.id]).length/DAILY.length}
+function weekKeys(k){const d=parse(k),off=(d.getDay()+6)%7;return Array.from({length:7},(_,i)=>add(k,i-off))}
+
+function save(k){
+ if(mode==='loading')return;
+ dirty.add(k);clearTimeout(timers[k]);
+ const tok=timers[k]=setTimeout(()=>{chains[k]=(chains[k]||Promise.resolve()).then(()=>write(k)).finally(()=>{if(timers[k]===tok)dirty.delete(k)})},500);
+}
+async function write(k){
+ const v=k==='settings'?settings:days[k];
+ if(mode==='db'){
+  try{await db.doc(col+'/'+k).set(JSON.parse(JSON.stringify(v)));status('Saved to your account')}
+  catch(e){status('Couldn\'t save just now. Your last change may be lost: '+((e&&e.message)||'error'))}
+ }else{
+  try{localStorage.setItem(LS,JSON.stringify({days,settings}));status('Saved on this device only')}catch(e){status('This browser can\'t save. Changes are lost when you close the page.')}
+ }
+}
+
+function renderList(){
+ const d=day(cur),wk=weekKeys(cur);
+ $('list').innerHTML=G.map(g=>{
+  const done=g.h.filter(h=>d.c[h.id]).length;
+  return `<div class="grp"><div class="gh"><h3>${g.n}</h3><span>${done}/${g.h.length}</span></div>`+g.h.map(h=>{
+   let tag='';
+   if(h.w){const n=wk.filter(x=>((days[x]||{}).c||{})[h.id]).length;tag=`<span class="tag${n>=h.w?' hot':''}">${n}/${h.w} this week</span>`}
+   else{let s=0,x=cur;if(!d.c[h.id])x=add(x,-1);while(((days[x]||{}).c||{})[h.id]){s++;x=add(x,-1)}tag=s>1?`<span class="tag hot">${s}-day streak</span>`:'<span class="tag"></span>'}
+   return `<label class="h${d.c[h.id]?' on':''}"><input type="checkbox" data-h="${h.id}"${d.c[h.id]?' checked':''}${mode==='loading'?' disabled':''}><span class="t">${h.t}${h.tip?`<span class="tip">${h.tip}</span>`:''}</span>${tag}</label>`}).join('')+'</div>'}).join('');
+}
+function setVal(el,v){if(document.activeElement!==el)el.value=v==null?'':v}
+function renderFields(){
+ const d=day(cur);
+ if(!$('pri').children.length)$('pri').innerHTML=[0,1,2].map(i=>`<label><i>${i+1}</i><input type="text" data-p="${i}" placeholder="${['Most important task','Second priority','Third priority'][i]}"></label>`).join('');
+ [...$('pri').querySelectorAll('input')].forEach(el=>{setVal(el,(d.p||[])[el.dataset.p]);el.disabled=mode==='loading'});
+ ['pp','weight','waist','hair','note'].forEach(f=>{setVal($(f),d[f]);$(f).disabled=mode==='loading'});
+}
+function renderSched(){
+ const s=settings.sched||DEF_S,now=new Date(),m=now.getHours()*60+now.getMinutes(),isToday=cur===key(new Date());
+ const mins=s.map(r=>{const [h,mm]=(r[0]||'').split(':').map(Number);return isNaN(h)?-1:h*60+(mm||0)});
+ let on=-1;if(isToday)mins.forEach((v,i)=>{if(v>=0&&v<=m)on=i});
+ $('sched').innerHTML=s.map((r,i)=>editing
+  ?`<div class="blk"><input type="text" data-s="${i}" data-f="0" value="${esc(r[0])}" aria-label="Time"><input type="text" data-s="${i}" data-f="1" value="${esc(r[1])}" aria-label="Activity"></div>`
+  :`<div class="blk${i===on?' now':''}"><time>${esc(r[0])}</time><span>${esc(r[1])}</span></div>`).join('')
+  +(editing?'<div class="row" style="margin-top:8px"><button id="addb">Add block</button><button id="resetb">Reset to default</button></div>':'');
+ $('edit').textContent=editing?'Done':'Edit';
+}
+function renderHeat(){
+ const t=key(new Date()),start=add(weekKeys(t)[0],-28);
+ let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="dn">${x}</div>`).join('');
+ for(let i=0;i<35;i++){const k=add(start,i),fut=k>t,s=score(k),dn=parse(k).getDate();
+  const bg=fut?'transparent':s?`rgba(255,90,54,${(0.2+s*0.8).toFixed(2)})`:'var(--line)';
+  h+=`<button data-k="${k}" class="${k===cur?'sel':''}" style="background:${bg};${s>.6?'color:#fff;':''}" ${fut?'disabled':''} aria-label="${k}: ${Math.round(s*100)}%">${dn}</button>`}
+ $('heat').innerHTML=h;
+ const ks=Array.from({length:14},(_,i)=>add(cur,-i));
+ $('streaks').innerHTML=DAILY.map(x=>({x,n:ks.filter(k=>((days[k]||{}).c||{})[x.id]).length})).sort((a,b)=>a.n-b.n).map(({x,n})=>`<div class="st"><span>${x.t}</span><div class="bar"><i style="width:${n/14*100}%"></i></div><b>${n}/14</b></div>`).join('');
+}
+function drawChart(){
+ const svg=$('chart'),W=svg.clientWidth||300,H=180,P=28;
+ const pts=Object.keys(days).filter(k=>/^\d{4}-/.test(k)).sort().map(k=>({k,w:parseFloat(days[k].weight),z:parseFloat(days[k].waist)}));
+ const line=(f,c)=>{const p=pts.filter(o=>!isNaN(o[f]));if(!p.length)return'';
+  const t0=parse(p[0].k)-0,t1=Math.max(parse(p[p.length-1].k)-0,t0+864e5),lo=Math.min(...p.map(o=>o[f])),hi=Math.max(...p.map(o=>o[f])),r=Math.max(hi-lo,1);
+  const xy=p.map(o=>[p.length<2?W/2:P+(parse(o.k)-t0)/(t1-t0)*(W-2*P),P/2+(1-(o[f]-lo)/r)*(H-P*1.6)]);
+  const last=xy[xy.length-1],txt=p[p.length-1][f];
+  return `<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${xy.map(a=>a.join(',')).join(' ')}"/>`+xy.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="3.5" fill="${c}"/>`).join('')+`<text x="${Math.min(last[0],W-40)}" y="${Math.max(last[1]-8,12)}" fill="${c}" font-size="13" font-weight="600">${esc(txt)}${f==='z'?' cm':' kg'}</text>`};
+ const body=line('z','var(--acc)')+line('w','var(--ok)');
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=body||`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">Log your weight and waist to see your trend</text>`;
+}
+function render(){
+ const t=key(new Date()),d=parse(cur);
+ $('dlabel').textContent=cur===t?'Today, '+d.toLocaleDateString(undefined,{day:'numeric',month:'short'}):d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+ document.querySelector('header h1').textContent=cur===t?"Today's habits":cur===add(t,-1)?"Yesterday's habits":'Habits for '+d.toLocaleDateString(undefined,{weekday:'long'});
+ $('next').disabled=cur>=t;
+ const s=score(cur);$('pct').textContent=Math.round(s*100)+'%';$('arc').style.strokeDashoffset=326.7*(1-s);
+ renderList();renderFields();renderHeat();drawChart();if(!editing)renderSched();
+}
+
+$('list').addEventListener('change',e=>{const id=e.target.dataset.h;if(!id)return;const d=day(cur);if(e.target.checked)d.c[id]=1;else delete d.c[id];save(cur);render()});
+$('pri').addEventListener('input',e=>{const d=day(cur);d.p=d.p||['','',''];d.p[e.target.dataset.p]=e.target.value;save(cur)});
+['pp','note'].forEach(f=>$(f).addEventListener('input',e=>{day(cur)[f]=e.target.value;save(cur)}));
+['weight','waist','hair'].forEach(f=>$(f).addEventListener('input',e=>{day(cur)[f]=e.target.value;save(cur);drawChart()}));
+$('prev').onclick=()=>{cur=add(cur,-1);render()};
+$('next').onclick=()=>{if(cur<key(new Date())){cur=add(cur,1);render()}};
+$('today').onclick=()=>{cur=key(new Date());render()};
+$('heat').addEventListener('click',e=>{const k=(e.target.closest('button')||{dataset:{}}).dataset.k;if(k){cur=k;render()}});
+$('edit').onclick=()=>{if(mode==='loading')return;editing=!editing;renderSched()};
+$('sched').addEventListener('input',e=>{const i=e.target.dataset.s;if(i===undefined)return;settings.sched=(settings.sched||DEF_S).map(r=>[...r]);settings.sched[i][e.target.dataset.f]=e.target.value;save('settings')});
+$('sched').addEventListener('click',e=>{
+ if(e.target.id==='addb'){settings.sched=[...(settings.sched||DEF_S).map(r=>[...r]),['','']];save('settings');renderSched()}
+ if(e.target.id==='resetb'){settings.sched=DEF_S.map(r=>[...r]);save('settings');renderSched()}
+});
+if(window.ResizeObserver)new ResizeObserver(drawChart).observe($('chart'));else window.addEventListener('resize',drawChart);
+setInterval(()=>{if(!editing)renderSched()},60000);
+
+function goLocal(why){
+ if(mode!=='loading')return;
+ mode='local';
+ try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){days=o.days||{};settings=o.settings||settings}}catch(e){}
+ status(why);render();
+}
+render();
+(async()=>{
+ const timer=setTimeout(()=>goLocal('Saving on this device only (your account storage didn\'t answer)'),10000);
+ try{
+  if(!window.claude||!claude.use)throw 0;
+  const user=await claude.use('user');db=await claude.use('db');
+  if(!user||!db)throw 0;
+  const id=await user.id();col='data/users/'+id;
+  if(mode!=='loading')return;
+  db.collection(col).onSnapshot(snap=>{
+   clearTimeout(timer);
+   if(mode==='local')return;
+   if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length&&mode==='loading')return;
+   const first=mode==='loading';mode='db';
+   snap.docs.forEach(doc=>{const k=doc.id||(doc.ref&&doc.ref.id);if(!k||dirty.has(k))return;const v=doc.data();
+    if(k==='settings')settings={sched:(v.sched?v.sched.map(r=>[...r]):DEF_S)};
+    else days[k]={...blank(),...v,c:{...(v.c||{})},p:[...(v.p||['','',''])]}});
+   if(first)status('Synced to your account');
+   render();
+  },()=>{clearTimeout(timer);goLocal('Saving on this device only (couldn\'t reach your account storage)')});
+ }catch(e){clearTimeout(timer);goLocal('Saving on this device only')}
+})();
+}
+</script>
+</body>
+</html>
